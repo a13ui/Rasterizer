@@ -1,14 +1,16 @@
+mod utils;
+
 use std::usize;
-
 use minifb::{Key, Window, WindowOptions};
-
+use utils::{point::*, rect::*, colour::*};
+use image::{self, GenericImageView};
 const WINDOW_WIDTH: usize = 1920;
 const WINDOW_HEIGHT: usize = 1080;
 
 const WIDTH: i32 = 320;
 const HEIGHT: i32 = 180;
 
-const PX_SIZE: usize = 1920 / 320;
+const PX_SIZE: usize = WINDOW_WIDTH / WIDTH as usize;
 
 fn main() {
     let mut buffer = vec![0u32; WINDOW_WIDTH * WINDOW_HEIGHT];
@@ -22,21 +24,20 @@ fn main() {
 
     window.set_target_fps(144);
 
-    let orange = Colour { r: 255, g: 127, b: 0 };
-
     while window.is_open() && !window.is_key_down(Key::Escape) {
         buffer.fill(0x000000);
-        
-        draw_px(&mut buffer, 
-            Point { x: 320, y: 180 }, 
-            &orange );
-        draw_px(&mut buffer, 
-            Point { x: 319, y: 179 }, 
-            &orange );
-        draw_rect(&mut buffer, 
-            Rect { x: 10, y: 10, w: 6, h: 3 }, 
-            &orange );
+        draw_img(&mut buffer, "assets/test.png");
         window.update_with_buffer(&buffer, WINDOW_WIDTH, WINDOW_HEIGHT).unwrap();
+    }
+}
+fn draw_img(buffer: &mut Vec<u32>, path: &str) {
+    let img = image::open(path).unwrap();
+    let dimensions = img.dimensions();
+    for x in 0..dimensions.0 {
+        for y in 0.. dimensions.1 {
+            let rgba = img.get_pixel(x, y);
+            draw_px(buffer, Point { x: x as i32, y: y as i32 }, &Colour { r: rgba[0], g: rgba[1], b: rgba[2] })
+        }
     }
 }
 fn draw_rect(buffer: &mut Vec<u32>, rect: Rect, colour: &Colour) {
@@ -56,27 +57,5 @@ fn draw_px(buffer: &mut Vec<u32>, pixel: Point, colour: &Colour) {
                 buffer[(top + y_offset) * WINDOW_WIDTH + (left + x_offset)] = colour.to_u32();
             }
         }
-    }
-}
-struct Rect {
-    x: i32,
-    y: i32,
-    w: i32,
-    h: i32,
-}
-struct Point {
-    x: i32,
-    y: i32,
-}
-
-struct Colour {
-    r: u8,
-    g: u8,
-    b: u8,
-}
-impl Colour {
-    fn to_u32(&self) -> u32 {
-        let shift = 2u32.pow(8);
-        (self.r as u32 * shift + self.g as u32) * shift + self.b as u32
     }
 }
