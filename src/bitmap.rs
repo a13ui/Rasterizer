@@ -1,5 +1,5 @@
 use image::{self, GenericImageView};
-use crate::utils::{point::*, rect::*, colour::*};
+use crate::utils::{point::*, colour::*};
 pub struct Bmp {
     img: image::DynamicImage,
 }
@@ -16,11 +16,5 @@ impl Bmp {
     }
     pub fn get_size(&self) -> Point {
         Point::from(self.img.dimensions())
-    }
-    pub fn get_width(&self) -> i32 {
-        self.img.dimensions().0 as i32
-    }
-    pub fn get_height(&self) -> i32 {
-        self.img.dimensions().1 as i32
     }
 }
