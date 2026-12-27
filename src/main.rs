@@ -1,14 +1,16 @@
 mod utils;
+mod bitmap;
 
 use std::usize;
 use minifb::{Key, Window, WindowOptions};
 use utils::{point::*, rect::*, colour::*};
-use image::{self, GenericImageView};
+use bitmap::*;
+
 const WINDOW_WIDTH: usize = 1920;
 const WINDOW_HEIGHT: usize = 1080;
 
-const WIDTH: i32 = 320;
-const HEIGHT: i32 = 180;
+const WIDTH: i32 = 160;
+const HEIGHT: i32 = 90;
 
 const PX_SIZE: usize = WINDOW_WIDTH / WIDTH as usize;
 
@@ -22,29 +24,30 @@ fn main() {
         WindowOptions::default(),
     ).unwrap();
 
-    window.set_target_fps(144);
+    window.set_target_fps(60);
+
+    let bmp = Bmp::from("assets/test.png");
 
     while window.is_open() && !window.is_key_down(Key::Escape) {
         buffer.fill(0x000000);
-        draw_img(&mut buffer, "assets/test.png");
         window.update_with_buffer(&buffer, WINDOW_WIDTH, WINDOW_HEIGHT).unwrap();
     }
 }
-fn draw_img(buffer: &mut Vec<u32>, path: &str) {
-    let img = image::open(path).unwrap();
-    let dimensions = img.dimensions();
-    for x in 0..dimensions.0 {
-        for y in 0.. dimensions.1 {
-            let rgba = img.get_pixel(x, y);
-            draw_px(buffer, Point { x: x as i32, y: y as i32 }, &Colour { r: rgba[0], g: rgba[1], b: rgba[2] })
-        }
+fn draw_img(buffer: &mut Vec<u32>, bmp: &Bmp, top_left: Point, src: Option<Rect>) {
+    let src = if src.is_some() { src.unwrap()
+    } else {
+        Rect::from(bmp.get_size())
+    };
+    let size = src.get_size();
+    for point in Rect::from(size) {
+        let colour = bmp.get_px(src.get_position() + point);
+        draw_px(buffer, top_left + point, &colour);
     }
+
 }
 fn draw_rect(buffer: &mut Vec<u32>, rect: Rect, colour: &Colour) {
-    for x in rect.x..(rect.x + rect.w) {
-        for y in rect.y..(rect.y + rect.h) {
-            draw_px(buffer, Point { x, y }, &colour);
-        }
+    for point in rect {
+        draw_px(buffer, point, &colour);
     }
 }
 fn draw_px(buffer: &mut Vec<u32>, pixel: Point, colour: &Colour) {
