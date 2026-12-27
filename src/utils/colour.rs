@@ -15,6 +15,13 @@ impl Colour {
         self.g = self.g.min(other.g);
         self.b = self.b.min(other.b);
     }
+    pub fn interpolate(&self, other: &Self, t: f32) -> Self {
+        Colour {
+            r: (self.r as f32 * t + other.r as f32 * (1.0 - t)) as u8,
+            g: (self.g as f32 * t + other.g as f32 * (1.0 - t)) as u8,
+            b: (self.b as f32 * t + other.b as f32 * (1.0 - t)) as u8,
+        }
+    }
     pub fn black() -> Self {
         Colour {r: 0, g: 0, b: 0}
     }
@@ -30,4 +37,21 @@ impl Colour {
     pub fn blue() -> Self {
         Colour {r: 0, g: 0, b: 255}
     }
+}
+
+impl From<u32> for Colour {
+    fn from(hex: u32) -> Colour {
+        let mut hex2 = hex;
+        let r = (hex2 / 2u32.pow(16)) as u8;
+        hex2 -= r as u32 * 2u32.pow(16);
+        let g = (hex2 / 2u32.pow(8)) as u8;
+        hex2 -= g as u32 * 2u32.pow(8);
+        let b = hex2 as u8;
+        Colour {
+            r,
+            g,
+            b,
+        }
+    }
+    
 }

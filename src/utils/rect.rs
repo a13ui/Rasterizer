@@ -49,10 +49,10 @@ impl From<(u32, u32, u32, u32)> for Rect {
 impl From<(i32, i32, i32, i32)> for Rect {
     fn from((x, y, w, h): (i32, i32, i32, i32)) -> Self {
         Rect { 
-            x: x, 
-            y: y,
-            w: w,
-            h: h,
+            x, 
+            y,
+            w,
+            h,
         }
     }
 }
@@ -67,6 +67,17 @@ impl From<(Point, i32, i32)> for Rect {
         }
     }
 }
+impl From<(i32, i32)> for Rect {
+    fn from ((w, h): (i32, i32)) -> Self {
+        Rect {
+            x: 0,
+            y: 0,
+            w,
+            h,
+        }
+    }
+}
+
 impl From<Point> for Rect {
     fn from(s: Point) -> Self {
         Rect { 
