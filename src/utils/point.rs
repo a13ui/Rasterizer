@@ -7,12 +7,7 @@ pub struct Point {
 }
 
 impl Point {
-    pub fn min(&self, other: Self) -> Self {
-        Point {
-            x: self.x.min(other.x),
-            y: self.y.min(other.y),
-        }
-    }
+
 }
 
 impl Add<Self> for Point {
@@ -24,7 +19,6 @@ impl Add<Self> for Point {
         }
     }
 }
-
 impl Sub<Self> for Point {
     type Output = Self;
     fn sub(self, other: Self) -> Self {
@@ -35,17 +29,16 @@ impl Sub<Self> for Point {
     }
 }
 
+impl From<(i32, i32)> for Point {
+    fn from((x, y): (i32, i32)) -> Self {
+        Point { x: x, y: y }
+    }
+}
 impl From<(u32, u32)> for Point {
     fn from((x, y): (u32, u32)) -> Self {
         Point {
             x: x as i32,
             y: y as i32,
         }
-    }
-}
-
-impl From<(i32, i32)> for Point {
-    fn from((x, y): (i32, i32)) -> Self {
-        Point { x: x, y: y }
     }
 }

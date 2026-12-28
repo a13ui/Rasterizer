@@ -7,51 +7,31 @@ pub struct Colour {
 
 impl Colour {
     pub fn to_u32(&self) -> u32 {
-        let shift = 2u32.pow(8);
-        (self.r as u32 * shift + self.g as u32) * shift + self.b as u32
+        u32::from_be_bytes([0, self.r, self.g, self.b])
     }
-    pub fn mask(&mut self, other: Self) {
+    pub fn min(&mut self, other: Self) {
         self.r = self.r.min(other.r);
         self.g = self.g.min(other.g);
         self.b = self.b.min(other.b);
     }
-    pub fn interpolate(&self, other: &Self, t: f32) -> Self {
+    pub fn lerp(&self, other: &Self, t: f32) -> Self {
         Colour {
-            r: (self.r as f32 * t + other.r as f32 * (1.0 - t)) as u8,
-            g: (self.g as f32 * t + other.g as f32 * (1.0 - t)) as u8,
-            b: (self.b as f32 * t + other.b as f32 * (1.0 - t)) as u8,
+            r: (f32::from(self.r) * t + f32::from(other.r) * (1.0 - t)).round() as u8,
+            g: (f32::from(self.g) * t + f32::from(other.g) * (1.0 - t)).round() as u8,
+            b: (f32::from(self.b) * t + f32::from(other.b) * (1.0 - t)).round() as u8,
         }
     }
-    pub fn black() -> Self {
-        Colour { r: 0, g: 0, b: 0 }
-    }
-    pub fn white() -> Self {
-        Colour {
-            r: 255,
-            g: 255,
-            b: 255,
-        }
-    }
-    pub fn red() -> Self {
-        Colour { r: 255, g: 0, b: 0 }
-    }
-    pub fn green() -> Self {
-        Colour { r: 0, g: 255, b: 0 }
-    }
-    pub fn blue() -> Self {
-        Colour { r: 0, g: 0, b: 255 }
-    }
+    pub const BLACK: Self = Colour { r: 0, g: 0, b: 0 };
+    pub const WHITE: Self = Colour { r: 255, g: 255, b: 255 };
+    pub const RED: Self = Colour { r: 255, g: 0, b: 0 };
+    pub const GREEN: Self = Colour { r: 0, g: 255, b: 0 };
+    pub const BLUE: Self = Colour { r: 0, g: 0, b: 255 };
 }
 
 impl From<u32> for Colour {
     fn from(hex: u32) -> Self {
-        let mut hex2 = hex;
-        let r = (hex2 / 2u32.pow(16)) as u8;
-        hex2 -= r as u32 * 2u32.pow(16);
-        let g = (hex2 / 2u32.pow(8)) as u8;
-        hex2 -= g as u32 * 2u32.pow(8);
-        let b = hex2 as u8;
-        Colour { r, g, b }
+        let [_, r, g, b] = hex.to_be_bytes();
+        Self { r, g, b }
     }
 }
 

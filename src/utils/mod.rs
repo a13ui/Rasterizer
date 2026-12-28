@@ -1,3 +1,8 @@
-pub mod colour;
-pub mod point;
-pub mod rect;
+mod colour;
+mod point;
+mod rect;
+mod grid;
+
+pub use colour::Colour;
+pub use point::Point;
+pub use rect::Rect;
