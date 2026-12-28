@@ -1,4 +1,4 @@
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq)]
 pub struct Colour {
     pub r: u8,
     pub g: u8,
@@ -40,7 +40,7 @@ impl Colour {
 }
 
 impl From<u32> for Colour {
-    fn from(hex: u32) -> Colour {
+    fn from(hex: u32) -> Self {
         let mut hex2 = hex;
         let r = (hex2 / 2u32.pow(16)) as u8;
         hex2 -= r as u32 * 2u32.pow(16);
@@ -52,6 +52,11 @@ impl From<u32> for Colour {
             g,
             b,
         }
+    }    
+}
+
+impl From<(u8, u8, u8)> for Colour {
+    fn from((r, g, b): (u8, u8, u8)) -> Self {
+        Colour { r, g, b }
     }
-    
 }

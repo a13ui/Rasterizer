@@ -1,6 +1,6 @@
 use crate::utils::{point::*, rect::*, colour::*};
 use crate::bitmap::*;
-pub struct Frame {
+pub struct FrameBuffer {
     pub buffer: Vec<u32>,
     pub window_width: usize,
     pub window_height: usize,
@@ -8,9 +8,9 @@ pub struct Frame {
     pub virtual_height: i32,
     pub px_size: i32,
 }
-impl Frame {
+impl FrameBuffer {
     pub fn new(window_width: usize, window_height: usize, virtual_width: i32, virtual_height: i32) -> Self {
-        Frame {
+        FrameBuffer {
             buffer: vec![0u32; window_width * window_height],
             window_width,
             window_height,
