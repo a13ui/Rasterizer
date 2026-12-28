@@ -23,19 +23,23 @@ impl Colour {
         }
     }
     pub fn black() -> Self {
-        Colour {r: 0, g: 0, b: 0}
+        Colour { r: 0, g: 0, b: 0 }
     }
     pub fn white() -> Self {
-        Colour {r: 255, g: 255, b: 255}
+        Colour {
+            r: 255,
+            g: 255,
+            b: 255,
+        }
     }
     pub fn red() -> Self {
-        Colour {r: 255, g: 0, b: 0}
+        Colour { r: 255, g: 0, b: 0 }
     }
     pub fn green() -> Self {
-        Colour {r: 0, g: 255, b: 0}
+        Colour { r: 0, g: 255, b: 0 }
     }
     pub fn blue() -> Self {
-        Colour {r: 0, g: 0, b: 255}
+        Colour { r: 0, g: 0, b: 255 }
     }
 }
 
@@ -47,12 +51,8 @@ impl From<u32> for Colour {
         let g = (hex2 / 2u32.pow(8)) as u8;
         hex2 -= g as u32 * 2u32.pow(8);
         let b = hex2 as u8;
-        Colour {
-            r,
-            g,
-            b,
-        }
-    }    
+        Colour { r, g, b }
+    }
 }
 
 impl From<(u8, u8, u8)> for Colour {

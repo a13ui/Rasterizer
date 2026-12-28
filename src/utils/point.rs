@@ -12,7 +12,7 @@ impl Point {
             x: self.x.min(other.x),
             y: self.y.min(other.y),
         }
-    } 
+    }
 }
 
 impl Add<Self> for Point {
@@ -35,20 +35,17 @@ impl Sub<Self> for Point {
     }
 }
 
-impl From<(u32, u32)> for  Point {
+impl From<(u32, u32)> for Point {
     fn from((x, y): (u32, u32)) -> Self {
-        Point { 
-            x: x as i32, 
+        Point {
+            x: x as i32,
             y: y as i32,
         }
     }
 }
 
-impl From<(i32, i32)> for  Point {
+impl From<(i32, i32)> for Point {
     fn from((x, y): (i32, i32)) -> Self {
-        Point { 
-            x: x, 
-            y: y,
-        }
+        Point { x: x, y: y }
     }
 }

@@ -10,8 +10,10 @@ pub struct Rect {
 
 impl Rect {
     pub fn contains(&self, point: &Point) -> bool {
-        point.x >= self.x && point.x < self.x + self.w &&
-        point.y >= self.y && point.y < self.y + self.h
+        point.x >= self.x
+            && point.x < self.x + self.w
+            && point.y >= self.y
+            && point.y < self.y + self.h
     }
     pub fn set_position(&mut self, point: Point) {
         self.x = point.x;
@@ -21,7 +23,7 @@ impl Rect {
         self.w = size.x;
         self.h = size.y;
     }
-    pub fn get_position(&self) -> Point {        
+    pub fn get_position(&self) -> Point {
         Point {
             x: self.x,
             y: self.y,
@@ -37,8 +39,8 @@ impl Rect {
 
 impl From<(u32, u32, u32, u32)> for Rect {
     fn from((x, y, w, h): (u32, u32, u32, u32)) -> Self {
-        Rect { 
-            x: x as i32, 
+        Rect {
+            x: x as i32,
             y: y as i32,
             w: w as i32,
             h: h as i32,
@@ -48,19 +50,14 @@ impl From<(u32, u32, u32, u32)> for Rect {
 
 impl From<(i32, i32, i32, i32)> for Rect {
     fn from((x, y, w, h): (i32, i32, i32, i32)) -> Self {
-        Rect { 
-            x, 
-            y,
-            w,
-            h,
-        }
+        Rect { x, y, w, h }
     }
 }
 
 impl From<(Point, i32, i32)> for Rect {
     fn from((p, w, h): (Point, i32, i32)) -> Self {
-        Rect { 
-            x: p.x, 
+        Rect {
+            x: p.x,
             y: p.y,
             w: w,
             h: h,
@@ -68,20 +65,15 @@ impl From<(Point, i32, i32)> for Rect {
     }
 }
 impl From<(i32, i32)> for Rect {
-    fn from ((w, h): (i32, i32)) -> Self {
-        Rect {
-            x: 0,
-            y: 0,
-            w,
-            h,
-        }
+    fn from((w, h): (i32, i32)) -> Self {
+        Rect { x: 0, y: 0, w, h }
     }
 }
 
 impl From<Point> for Rect {
     fn from(s: Point) -> Self {
-        Rect { 
-            x: 0, 
+        Rect {
+            x: 0,
             y: 0,
             w: s.x,
             h: s.y,
@@ -91,8 +83,8 @@ impl From<Point> for Rect {
 
 impl From<(Point, Point)> for Rect {
     fn from((p, s): (Point, Point)) -> Self {
-        Rect { 
-            x: p.x, 
+        Rect {
+            x: p.x,
             y: p.y,
             w: s.x,
             h: s.y,
@@ -128,11 +120,12 @@ impl Iterator for RectIterator {
         self.x += 1;
         if self.x >= self.rect.x + self.rect.w {
             self.x = self.rect.x;
-            self.y += 1; 
+            self.y += 1;
         }
         if self.rect.contains(&point) {
             Some(point)
+        } else {
+            None
         }
-        else { None }
     }
 }

@@ -1,5 +1,5 @@
-use crate::utils::{point::*, rect::*, colour::*};
 use crate::bitmap::*;
+use crate::utils::{colour::*, point::*, rect::*};
 pub struct FrameBuffer {
     pub buffer: Vec<u32>,
     pub window_width: usize,
@@ -9,7 +9,12 @@ pub struct FrameBuffer {
     pub px_size: i32,
 }
 impl FrameBuffer {
-    pub fn new(window_width: usize, window_height: usize, virtual_width: i32, virtual_height: i32) -> Self {
+    pub fn new(
+        window_width: usize,
+        window_height: usize,
+        virtual_width: i32,
+        virtual_height: i32,
+    ) -> Self {
         FrameBuffer {
             buffer: vec![0u32; window_width * window_height],
             window_width,
@@ -20,7 +25,8 @@ impl FrameBuffer {
         }
     }
     pub fn draw_bmp(&mut self, bmp: &Bmp, top_left: Point, src: Option<Rect>) {
-        let src = if src.is_some() { src.unwrap()
+        let src = if src.is_some() {
+            src.unwrap()
         } else {
             Rect::from(bmp.get_size())
         };
@@ -36,16 +42,20 @@ impl FrameBuffer {
         }
     }
     pub fn draw_px(&mut self, pixel: &Point, colour: &Colour) {
-        if pixel.y >= 0 && pixel.y < self.virtual_height && pixel.x >= 0 && pixel.x < self.virtual_width {
+        if pixel.y >= 0
+            && pixel.y < self.virtual_height
+            && pixel.x >= 0
+            && pixel.x < self.virtual_width
+        {
             let top = pixel.y * self.px_size;
             let left = pixel.x * self.px_size;
 
             for x_offset in 0..self.px_size {
                 for y_offset in 0..self.px_size {
-                    self.buffer[((top + y_offset) * self.window_width as i32 + (left + x_offset)) as usize] = colour.to_u32();
+                    self.buffer[((top + y_offset) * self.window_width as i32 + (left + x_offset))
+                        as usize] = colour.to_u32();
                 }
             }
         }
     }
-
 }

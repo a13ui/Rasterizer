@@ -1,14 +1,14 @@
-mod utils;
 mod bitmap;
 mod frames;
 mod tilemap;
+mod utils;
 
-use std::usize;
+use bitmap::*;
+use frames::{frame_buffer::*, virtual_frame::*};
 use minifb::{Key, Window, WindowOptions};
 use rand::RngExt;
-use utils::{point::*, rect::*, colour::*};
-use frames::{frame_buffer::*, virtual_frame::*};
-use bitmap::*;
+use std::usize;
+use utils::{colour::*, point::*, rect::*};
 
 use tilemap::*;
 
@@ -30,7 +30,8 @@ fn main() {
         WINDOW_WIDTH,
         WINDOW_HEIGHT,
         WindowOptions::default(),
-    ).unwrap();
+    )
+    .unwrap();
 
     let tilemap = Tilemap::from("assets/tilemap.png");
     window.set_target_fps(60);
@@ -39,7 +40,9 @@ fn main() {
         frame.buffer.fill(0x000000);
         draw_tilemap(&mut virtual_frame, &tilemap);
         virtual_frame.push_to_buffer(&mut frame);
-        window.update_with_buffer(&frame.buffer, WINDOW_WIDTH, WINDOW_HEIGHT).unwrap();
+        window
+            .update_with_buffer(&frame.buffer, WINDOW_WIDTH, WINDOW_HEIGHT)
+            .unwrap();
     }
 }
 

@@ -1,5 +1,5 @@
-use crate::utils::{colour::*, point::*, rect::*};
 use crate::frames::frame_buffer::*;
+use crate::utils::{colour::*, point::*, rect::*};
 
 pub struct VirtualFrame {
     pub width: i32,
@@ -21,8 +21,9 @@ impl VirtualFrame {
     pub fn get_pixel(&self, point: &Point) -> Colour {
         if Rect::from((self.width, self.height)).contains(point) {
             self.pixels[(point.y * self.width + point.x) as usize]
+        } else {
+            Colour::black()
         }
-        else { Colour::black() }
     }
     pub fn push_to_buffer(&self, buffer: &mut FrameBuffer) {
         for point in Rect::from((self.width, self.height)) {

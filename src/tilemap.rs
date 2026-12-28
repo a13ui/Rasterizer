@@ -1,5 +1,5 @@
+use crate::utils::{colour::*, point::*};
 use image::GenericImageView;
-use crate::utils::{point::*, colour::*};
 pub struct Tilemap {
     pub tiles: Vec<Vec<i8>>,
 }
