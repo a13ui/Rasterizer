@@ -1,4 +1,3 @@
-
 use crate::utils::{Point, Rect};
 
 pub struct Grid<T> where T: Copy {
@@ -17,6 +16,8 @@ impl<T> Grid<T> where T: Copy {
     pub fn width(&self) -> i32 { self.rect.w } 
 
     pub fn height(&self) -> i32 { self.rect.h } 
+
+    pub fn rect(&self) -> Rect { self.rect }
 
     pub fn tile(&self, point: Point) -> Option<T> {
         if self.rect.contains(point) {
@@ -37,11 +38,8 @@ impl<T> Grid<T> where T: Copy {
     }
 
     pub fn set_rect(&mut self, rect: Rect, value: T) {
-        if self.rect.contains_rect(rect) {
-            for point in rect {
-                let index = self.index(point);
-                self.elements[index] = value;
-            }
+        for point in rect {
+            self.set_tile(point, value);
         }
     }
 

@@ -10,11 +10,12 @@ pub struct Rect {
 
 impl Rect {
     pub fn contains(&self, point: Point) -> bool {
-        point.x >= self.x
-            && point.x < self.x + self.w
-            && point.y >= self.y
-            && point.y < self.y + self.h
+        point.x >= self.x &&
+        point.x < self.x + self.w &&
+        point.y >= self.y &&
+        point.y < self.y + self.h
     }
+
 
     pub fn contains_rect(&self, rect: Rect) -> bool {
         self.contains(rect.top_left()) && 
@@ -25,13 +26,13 @@ impl Rect {
         Point { x: self.x, y: self.y }
     }
     pub fn top_right(&self) -> Point {
-        Point { x: self.x + self.w, y: self.y }
+        Point { x: self.x + self.w - 1, y: self.y }
     }
     pub fn bottom_left(&self) -> Point {
-        Point { x: self.x, y: self.y + self.h }
+        Point { x: self.x, y: self.y + self.h - 1 }
     }
     pub fn bottom_right(&self) -> Point {
-        Point { x: self.x + self.w, y: self.y + self.h }
+        Point { x: self.x + self.w - 1, y: self.y + self.h - 1 }
     }
 
     pub fn size(&self) -> Point {
@@ -52,6 +53,14 @@ impl Rect {
         Rect {
             x: 0, 
             y: 0, 
+            w: size.x, 
+            h: size.y,
+        }
+    }
+    pub fn from_position_size(postion: Point, size: Point) -> Self {
+        Rect {
+            x: postion.x, 
+            y: postion.y, 
             w: size.x, 
             h: size.y,
         }

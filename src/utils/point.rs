@@ -1,4 +1,4 @@
-use std::ops::{Add, Sub};
+use std::ops::{Add, Sub, Mul};
 
 #[derive(Clone, Copy)]
 pub struct Point {
@@ -25,6 +25,15 @@ impl Sub<Self> for Point {
         Point {
             x: self.x - other.x,
             y: self.y - other.y,
+        }
+    }
+}
+impl Mul<Self> for Point {
+    type Output = Self;
+    fn mul(self, other: Self) -> Self::Output {
+        Point {
+            x: self.x * other.x,
+            y: self.y * other.y,
         }
     }
 }
