@@ -16,8 +16,22 @@ impl Rect {
             && point.y < self.y + self.h
     }
 
+    pub fn contains_rect(&self, rect: Rect) -> bool {
+        self.contains(rect.top_left()) && 
+        self.contains(rect.bottom_right())
+    }
+
     pub fn top_left(&self) -> Point {
         Point { x: self.x, y: self.y }
+    }
+    pub fn top_right(&self) -> Point {
+        Point { x: self.x + self.w, y: self.y }
+    }
+    pub fn bottom_left(&self) -> Point {
+        Point { x: self.x, y: self.y + self.h }
+    }
+    pub fn bottom_right(&self) -> Point {
+        Point { x: self.x + self.w, y: self.y + self.h }
     }
 
     pub fn size(&self) -> Point {

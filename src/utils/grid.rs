@@ -1,7 +1,7 @@
 
 use crate::utils::{Point, Rect};
 
-struct Grid<T> where T: Copy {
+pub struct Grid<T> where T: Copy {
     rect: Rect,
     elements: Vec<T>,
 }
@@ -24,6 +24,10 @@ impl<T> Grid<T> where T: Copy {
         }
         else { None }
     }
+    
+    pub fn elements(&self) -> &Vec<T> {
+        return &self.elements;
+    }
 
     pub fn set_tile(&mut self, point: Point, value: T) {
         if self.rect.contains(point) {
@@ -33,13 +37,22 @@ impl<T> Grid<T> where T: Copy {
     }
 
     pub fn set_rect(&mut self, rect: Rect, value: T) {
-        for point in rect {
-            self.set_tile(point, value);
+        if self.rect.contains_rect(rect) {
+            for point in rect {
+                let index = self.index(point);
+                self.elements[index] = value;
+            }
         }
     }
 
+    pub fn fill(&mut self, value: T) {
+        for point in self.rect {
+            let index = self.index(point);
+            self.elements[index] = value;
+        }
+    }
 
     fn index(&self, point: Point) -> usize {
-        (point.y * self.rect.h + point.x) as usize
+        (point.y * self.rect.w + point.x) as usize
     }
 }
