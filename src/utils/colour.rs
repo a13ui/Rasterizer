@@ -14,7 +14,7 @@ impl Colour {
         self.g = self.g.min(other.g);
         self.b = self.b.min(other.b);
     }
-    pub fn lerp(&self, other: &Self, t: f32) -> Self {
+    pub fn lerp(&self, other: Self, t: f32) -> Self {
         Colour {
             r: (f32::from(self.r) * t + f32::from(other.r) * (1.0 - t)).round() as u8,
             g: (f32::from(self.g) * t + f32::from(other.g) * (1.0 - t)).round() as u8,
