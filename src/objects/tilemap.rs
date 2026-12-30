@@ -1,13 +1,14 @@
 use image::{GenericImageView, ImageReader};
 
 use crate::utils::{Point, Rect, Colour, Grid};
-
+use crate::Object;
 pub struct Tilemap {
     tiles: Grid<Tile>,    
+    tile_size: Point
 }
 
 impl Tilemap {
-    pub fn from_file(path: &str, width: i32, height: i32) -> Self {
+    pub fn from_file(path: &str, width: i32, height: i32, tile_size: Point) -> Self {
         let mut tiles = Grid::<Tile>::new(width, height, Tile::Unknown);
         let img = ImageReader::open(path).unwrap().decode().unwrap();
         let size = img.dimensions();
@@ -15,17 +16,13 @@ impl Tilemap {
             for y in 0..size.1 {
                 let rgba = img.get_pixel(x, y);
                 let colour = Colour::from((rgba[0], rgba[1], rgba[2]));
-                tiles.set_tile(Point::from((x, y)), match colour {
-                    _ if colour == Colour::BLACK => Tile::Full,
-                    _ if colour == Colour::WHITE => Tile::Empty,
-                    _ => Tile::Unknown,
-                });
+                tiles.set_tile(Point::from((x, y)), Tile::from_colour(colour));
             }
         }
-        Tilemap { tiles }
+        Tilemap { tiles, tile_size }
     }
 
-    pub fn tile(&self, point: Point) -> Tile {
+    fn tile(&self, point: Point) -> Tile {
         let tile = self.tiles.tile(point);
         if tile.is_some() {
             tile.unwrap()
@@ -34,9 +31,16 @@ impl Tilemap {
             Tile::Unknown
         }
     }
-
-    pub fn rect(&self) -> Rect { self.tiles.rect() }
 }
+
+impl Object for Tilemap {
+    fn draw(&self, frame: &mut Grid<Colour>) {
+        for point in self.tiles.rect() {
+            frame.set_rect(Rect::from_position_size(point * self.tile_size, self.tile_size), self.tile(point).to_colour())
+        }
+    }
+}
+
 #[derive(Clone, Copy)]
 pub enum Tile {
     Full,
@@ -50,6 +54,13 @@ impl Tile {
             Tile::Full => Colour::BLACK,
             Tile::Empty => Colour::WHITE.lerp(Colour::BLACK, 0.5),
             Tile::Unknown => Colour::RED,
+        }
+    }
+    pub fn from_colour(colour: Colour) -> Self {
+        match colour {
+            _ if colour == Colour::BLACK => Tile::Full,
+            _ if colour == Colour::WHITE => Tile::Empty,
+            _ => Tile::Unknown,
         }
     }
 }

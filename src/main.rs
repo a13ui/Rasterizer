@@ -1,11 +1,11 @@
 mod utils;
-mod object;
+mod objects;
 
 use minifb::{Key, Window, WindowOptions};
 use utils::{Grid, Colour, Point};
 
 use utils::Rect;
-use object::{Object, Square, Two};
+use objects::{Object, Tilemap};
 
 const WINDOW_WIDTH: usize = 1920;
 const WINDOW_HEIGHT: usize = 1080;
@@ -32,7 +32,8 @@ fn main() {
 
     let mut frame_buffer = Grid::<u32>::new(WINDOW_WIDTH as i32, WINDOW_HEIGHT as i32, 0x000000);
     let mut virtual_frame = Grid::<Colour>::new(VIRTUAL_WIDTH, VIRTUAL_HEIGHT, Colour::BLACK);
-    let scene: Vec<&dyn Object> = vec![&Square {}, &Two {}];
+    let tilemap = Tilemap::from_file("assets/tilemap.png", TILEMAP_WIDTH, TILEMAP_HEIGHT, TILE_SIZE);
+    let scene: Vec<&dyn Object> = vec![&tilemap];
     while window.is_open() && !window.is_key_down(Key::Escape) {
         frame_buffer.fill(0x000000);
         rasterize(&mut virtual_frame, &scene);
