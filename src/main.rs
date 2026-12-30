@@ -1,11 +1,12 @@
 mod utils;
 mod objects;
+mod light;
 
 use minifb::{Key, Window, WindowOptions};
-use utils::{Grid, Colour, Point};
+use utils::{Grid, Colour, Point, Rect};
 
-use utils::Rect;
 use objects::{Object, Tilemap};
+use light::Light;
 
 const WINDOW_WIDTH: usize = 1920;
 const WINDOW_HEIGHT: usize = 1080;
@@ -33,19 +34,32 @@ fn main() {
     let mut frame_buffer = Grid::<u32>::new(WINDOW_WIDTH as i32, WINDOW_HEIGHT as i32, 0x000000);
     let mut virtual_frame = Grid::<Colour>::new(VIRTUAL_WIDTH, VIRTUAL_HEIGHT, Colour::BLACK);
     let tilemap = Tilemap::from_file("assets/tilemap.png", TILEMAP_WIDTH, TILEMAP_HEIGHT, TILE_SIZE);
-    let scene: Vec<&dyn Object> = vec![&tilemap];
+    let scene = Scene {
+        objects: vec![&tilemap],
+        lights: vec![Light { position: Point {x: 15, y: 15} }],
+    };
     while window.is_open() && !window.is_key_down(Key::Escape) {
-        frame_buffer.fill(0x000000);
-        rasterize(&mut virtual_frame, &scene);
+        virtual_frame.fill(Colour::BLACK);
+
+        rasterize(&mut virtual_frame, &mut scene);
+
         virtual_to_buffer(&mut frame_buffer, &virtual_frame);
+
         window.update_with_buffer(frame_buffer.elements(), WINDOW_WIDTH, WINDOW_HEIGHT).unwrap();
     }
 }
-
-fn rasterize(virtual_frame: &mut Grid<Colour>, scene: &Vec<&dyn Object>) {
-    for object in scene {
+struct Scene {
+    objects: Vec<&dyn Object>,
+    lights: Vec<Light>,
+}
+fn rasterize(virtual_frame: &mut Grid<Colour>, scene: &mut Scene) {
+    for object in &scene.objects {
         object.draw(virtual_frame);
     }
+}
+
+fn lighting(frame_buffer: &mut Grid<u32>, scene: Scene) {
+
 }
 
 fn virtual_to_buffer(frame_buffer: &mut Grid<u32>, virtual_frame: &Grid<Colour>){
