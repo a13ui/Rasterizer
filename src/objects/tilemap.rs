@@ -31,6 +31,9 @@ impl Tilemap {
             Tile::Unknown
         }
     }
+    fn tile_rect(&self, point: Point) -> Rect {
+        Rect::from_position_size(point * self.tile_size, self.tile_size)
+    }
 }
 
 impl Object for Tilemap {
@@ -39,9 +42,18 @@ impl Object for Tilemap {
             frame.set_rect(Rect::from_position_size(point * self.tile_size, self.tile_size), self.tile(point).to_colour())
         }
     }
+
+    fn obstructs_pixel(&self, a: Point) -> bool {
+        let tile = Point {
+            x: a.x.div_euclid(self.tile_size.x),
+            y: a.y.div_euclid(self.tile_size.y),
+        };
+
+        self.tile(tile) == Tile::Full
+    }
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq)]
 pub enum Tile {
     Full,
     Empty,

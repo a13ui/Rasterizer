@@ -44,10 +44,7 @@ impl<T> Grid<T> where T: Copy {
     }
 
     pub fn fill(&mut self, value: T) {
-        for point in self.rect {
-            let index = self.index(point);
-            self.elements[index] = value;
-        }
+        self.elements.fill(value);
     }
 
     fn index(&self, point: Point) -> usize {
