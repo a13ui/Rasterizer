@@ -24,7 +24,7 @@ const TILEMAP_HEIGHT: i32 = 9;
 const TILE_SIZE: Point = Point { x: VIRTUAL_WIDTH / TILEMAP_WIDTH, y: VIRTUAL_HEIGHT / TILEMAP_HEIGHT };
 
 const AMBIENT_LIGHT: f32 = 0.125;
-
+const MAX_LIGHT: f32 = 1.0;
 
 fn main() {
     let mut window = Window::new(
@@ -74,12 +74,17 @@ fn lighting(virtual_frame: &mut Grid<Colour>, objects: &Vec<&dyn Object>, lights
         object.draw_occlusion(&mut occlusion);
     }
 
-    let mut light_grid = Grid::<f32>::new(virtual_frame.width(), virtual_frame.height(), AMBIENT_LIGHT);
+    let mut light_grid = Grid::<f32>::new(virtual_frame.width(), virtual_frame.height(), 0.0);
 
     for point in virtual_frame.rect() {
         for light in lights {
-            if is_line_clear(&occlusion, Line { start: light.position, end: point }) {
-                light_grid.set_tile(point, 1.0);
+            let line = Line { start: light.position, end: point };
+
+            let len = line.len();
+            let intensity = if len == 0.0 { 1.0} else { 1.0 / len };
+
+            if is_line_clear(&occlusion, line) {
+                light_grid.set_tile(point, intensity);
             }
         }
     }
@@ -90,8 +95,10 @@ fn lighting(virtual_frame: &mut Grid<Colour>, objects: &Vec<&dyn Object>, lights
         else { colour.unwrap() };
 
         let light_level = light_grid.tile(point);        
-        let light_level = if light_level.is_none() { AMBIENT_LIGHT }
+        let mut light_level = if light_level.is_none() { 0.0 }
         else { light_level.unwrap() };
+
+        light_level = AMBIENT_LIGHT * (1.0 - light_level) + MAX_LIGHT * light_level;
 
         virtual_frame.set_tile(point, colour.lerp(Colour::BLACK, light_level));
     }

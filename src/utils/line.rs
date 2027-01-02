@@ -6,6 +6,17 @@ pub struct Line {
     pub end: Point,
 }
 
+impl Line {
+    pub fn len(&self) -> f32 {
+        self.len_sq().sqrt()
+    }
+    pub fn len_sq(&self) -> f32 {
+        let dx = self.start.x - self.end.x;
+        let dy = self.start.y - self.end.y;
+        (dx * dx + dy * dy) as f32
+    }
+}
+
 impl IntoIterator for Line {
     type Item = Point;
     type IntoIter = LineIter;
