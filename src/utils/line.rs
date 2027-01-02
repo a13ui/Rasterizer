@@ -24,6 +24,8 @@ impl IntoIterator for Line {
             dx: dx.abs(),
             dy: dy.abs(),
 
+            pending: [None, None],
+
             error: dy.abs() - dx.abs(),
             finished: false,
         }
@@ -40,6 +42,8 @@ pub struct LineIter {
     dx: i64,
     dy: i64,
 
+    pending: [Option<Point>; 2],
+
     error: i64,
     finished: bool,
 }
@@ -48,6 +52,13 @@ impl Iterator for LineIter {
     type Item = Point;
 
     fn next(&mut self) -> Option<Point> {
+        // Return any pending corner tiles first.
+        for pending in &mut self.pending {
+            if let Some(point) = pending.take() {
+                return Some(point);
+            }
+        }
+
         if self.finished {
             return None;
         }
@@ -60,15 +71,24 @@ impl Iterator for LineIter {
         }
 
         if self.error < 0 {
-            // Cross a vertical boundary.
             self.current.x += self.step_x;
             self.error += 2 * self.dy;
         } else if self.error > 0 {
-            // Cross a horizontal boundary.
             self.current.y += self.step_y;
             self.error -= 2 * self.dx;
         } else {
-            // Cross a corner: move diagonally.
+            // Include both tiles touching the corner.
+            self.pending = [
+                Some(Point {
+                    x: point.x + self.step_x,
+                    y: point.y,
+                }),
+                Some(Point {
+                    x: point.x,
+                    y: point.y + self.step_y,
+                }),
+            ];
+
             self.current.x += self.step_x;
             self.current.y += self.step_y;
             self.error += 2 * (self.dy - self.dx);

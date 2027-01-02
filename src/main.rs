@@ -3,10 +3,12 @@ mod objects;
 mod light;
 
 use minifb::{Key, Window, WindowOptions, MouseMode};
-use utils::{Grid, Colour, Point, Rect, Line};
 
+use utils::{Grid, Colour, Point, Line};
 use objects::{Object, Tilemap};
 use light::Light;
+
+const FPS: usize = 144;
 
 const WINDOW_WIDTH: usize = 1920;
 const WINDOW_HEIGHT: usize = 1080;
@@ -31,9 +33,10 @@ fn main() {
         WINDOW_HEIGHT,
         WindowOptions::default(),
     ).unwrap();
-    window.set_target_fps(24);
+    window.set_target_fps(FPS);
 
-    let mut frame_buffer = Grid::<u32>::new(WINDOW_WIDTH as i32, WINDOW_HEIGHT as i32, 0x000000);
+    let mut frame_buffer = vec![0u32; (VIRTUAL_WIDTH * VIRTUAL_HEIGHT) as usize];
+
     let mut virtual_frame = Grid::<Colour>::new(VIRTUAL_WIDTH, VIRTUAL_HEIGHT, Colour::BLACK);
 
     let tilemap = Tilemap::from_file("assets/tilemap.png", TILEMAP_WIDTH, TILEMAP_HEIGHT, TILE_SIZE);
@@ -55,7 +58,7 @@ fn main() {
 
         virtual_to_buffer(&mut frame_buffer, &virtual_frame);
 
-        window.update_with_buffer(frame_buffer.elements(), WINDOW_WIDTH, WINDOW_HEIGHT).unwrap();
+        window.update_with_buffer(&frame_buffer, VIRTUAL_WIDTH as usize, VIRTUAL_HEIGHT as usize).unwrap();
     }
 }
 
@@ -66,10 +69,16 @@ fn rasterize(virtual_frame: &mut Grid<Colour>, objects: &Vec<&dyn Object>) {
 }
 
 fn lighting(virtual_frame: &mut Grid<Colour>, objects: &Vec<&dyn Object>, lights: &Vec<Light>) {
+    let mut occlusion = Grid::<bool>::new(virtual_frame.width(), virtual_frame.height(), false);
+    for object in objects {
+        object.draw_occlusion(&mut occlusion);
+    }
+
     let mut light_grid = Grid::<f32>::new(virtual_frame.width(), virtual_frame.height(), AMBIENT_LIGHT);
+
     for point in virtual_frame.rect() {
         for light in lights {
-            if is_line_clear(objects, Line { start: light.position, end: point }) {
+            if is_line_clear(&occlusion, Line { start: light.position, end: point }) {
                 light_grid.set_tile(point, 1.0);
             }
         }
@@ -89,23 +98,21 @@ fn lighting(virtual_frame: &mut Grid<Colour>, objects: &Vec<&dyn Object>, lights
     
 }
 
-fn is_line_clear(objects: &Vec<&dyn Object>, line : Line) -> bool {
+fn is_line_clear(occlusion: &Grid<bool>, line: Line) -> bool {
     for point in line {
-        for object in objects {
-            if object.obstructs_pixel(point) {
-                return false;
-            }
+        if occlusion.tile(point).unwrap_or(false) {
+            return false;
         }
     }
     true
 }
 
-fn virtual_to_buffer(frame_buffer: &mut Grid<u32>, virtual_frame: &Grid<Colour>){
+fn virtual_to_buffer(frame_buffer: &mut Vec<u32>, virtual_frame: &Grid<Colour>){
     for point in virtual_frame.rect() {
         let colour = match virtual_frame.tile(point) {
             Some(colour) => colour,
             None => Colour::BLACK,
         };
-        frame_buffer.set_rect(Rect::from_position_size(point * PIXEL_SCALE, PIXEL_SCALE), colour.to_u32())
+        frame_buffer[(point.y * VIRTUAL_WIDTH + point.x) as usize] = colour.to_u32();
     }
 }

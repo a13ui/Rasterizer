@@ -1,5 +1,5 @@
-use crate::utils::{Colour, Grid, Point};
+use crate::utils::{Colour, Grid};
 pub trait Object {
     fn draw(&self, frame: &mut Grid<Colour>);
-    fn obstructs_pixel(&self, a: Point) -> bool;
+    fn draw_occlusion(&self, occlusion: &mut Grid<bool>);
 }

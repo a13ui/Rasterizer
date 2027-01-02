@@ -43,13 +43,12 @@ impl Object for Tilemap {
         }
     }
 
-    fn obstructs_pixel(&self, a: Point) -> bool {
-        let tile = Point {
-            x: a.x.div_euclid(self.tile_size.x),
-            y: a.y.div_euclid(self.tile_size.y),
-        };
-
-        self.tile(tile) == Tile::Full
+    fn draw_occlusion(&self, occlusion: &mut Grid<bool>) {
+        for point in self.tiles.rect() {
+            if self.tile(point) == Tile::Full {
+                occlusion.set_rect(Rect::from_position_size(point * self.tile_size, self.tile_size), true)
+            }
+        }
     }
 }
 
